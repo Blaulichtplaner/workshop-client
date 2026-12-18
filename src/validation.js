@@ -109,8 +109,12 @@ export function validateRegistration(values, run) {
     }
     const prices = run.prices || [];
     if (prices.length > 0) {
-        require("priceId");
-        if (errors.priceId == null && !prices.some((price) => price.id == text(values, "priceId"))) {
+        // with one price the form shows no choice, buildRegistration sends it
+        if (prices.length > 1) {
+            require("priceId");
+        }
+        const priceId = text(values, "priceId");
+        if (errors.priceId == null && priceId != "" && !prices.some((price) => price.id == priceId)) {
             errors.priceId = requiredMessages.priceId;
         }
     }
