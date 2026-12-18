@@ -65,7 +65,7 @@ function formValues(form) {
 /// and registration form of a company.
 export class BlpWorkshops extends HTMLElement {
     static get observedAttributes() {
-        return ["key", "api", "template", "privacy-url"];
+        return ["key", "api", "template", "privacy-url", "hide-list-prices"];
     }
 
     constructor() {
@@ -140,6 +140,7 @@ export class BlpWorkshops extends HTMLElement {
             api: (this.getAttribute("api") || "").trim() || defaultApiBase,
             source: (this.getAttribute("source") || "").trim() || null,
             templates: (this.getAttribute("template") || "").split(",").map((code) => code.trim()).filter((code) => code),
+            hideListPrices: this.hasAttribute("hide-list-prices"),
             error: error,
         };
     }
@@ -275,6 +276,7 @@ export class BlpWorkshops extends HTMLElement {
 
     renderCard(run) {
         const state = runState(run);
+        const showPrices = !this.config().hideListPrices;
         return h("article", { class: "card", part: "card" },
             h("h3", {}, h("a", { "href": "#" + hashParameter + "=" + encodeURIComponent(run.id), "data-run": run.id },
                 run.title)),
@@ -282,7 +284,7 @@ export class BlpWorkshops extends HTMLElement {
             h("dl", { class: "facts" },
                 this.fact((run.units || []).length > 1 ? "Termine" : "Termin", this.units(run)),
                 this.fact("Ort", formatLocation(run)),
-                this.fact((run.prices || []).length > 1 ? "Preise" : "Preis", this.prices(run)),
+                showPrices ? this.fact((run.prices || []).length > 1 ? "Preise" : "Preis", this.prices(run)) : null,
                 state.open ? this.fact("Plätze", formatSeats(run.seats)) : null,
                 state.code == "cancelled" ? this.fact("Grund", run.cancellationReason) : null));
     }

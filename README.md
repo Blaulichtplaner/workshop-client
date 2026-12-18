@@ -16,6 +16,7 @@ JavaScript-Client für die Workshop-Schnittstelle von Blaulichtplaner (Blaulicht
 | `template` | zeigt nur Durchführungen mit diesem `templateCode`, mehrere durch Komma getrennt |
 | `source` | Kennung der Webseite für die Anmeldung |
 | `api` | andere Basis-URL, z. B. die Test-Umgebung `https://europe-west1-blaulichtplaner.cloudfunctions.net/workshopsApi-v1` |
+| `hide-list-prices` | blendet die Preise in der Liste aus, sie stehen dann nur in der Detailansicht |
 
 Webseiten können direkt auf einen Termin verlinken: `https://kurse.example.org/termine#workshop=<runId>`.
 
@@ -40,6 +41,7 @@ blp-workshops {
 | `--blp-color-background`, `--blp-color-surface`, `--blp-color-border` | `transparent`, `#ffffff`, `#c9cfd6` |
 | `--blp-color-error`, `--blp-color-success`, `--blp-color-warning` | `#b3261e`, `#1a7f37`, `#8a5300` |
 | `--blp-color-success-background`, `--blp-color-warning-background`, `--blp-color-neutral-background` | helle Flächen der Kennzeichen |
+| `--blp-color-booked-out`, `--blp-color-booked-out-background` | Kennzeichen „Ausgebucht“, Standard wie die neutralen Kennzeichen |
 | `--blp-radius`, `--blp-spacing`, `--blp-max-width` | `0.5rem`, `1rem`, `60rem` |
 
 Für weitergehende Anpassungen gibt es die Parts `root`, `list`, `card`, `badge`, `detail`, `info`, `registration`, `submit`, `dialog` und `empty` (`blp-workshops::part(card) { … }`).

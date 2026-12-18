@@ -20,6 +20,8 @@ export const styles = `
     --_warning: var(--blp-color-warning, #8a5300);
     --_warning-background: var(--blp-color-warning-background, #fff4e0);
     --_neutral-background: var(--blp-color-neutral-background, #eef1f4);
+    --_booked-out: var(--blp-color-booked-out, var(--_muted));
+    --_booked-out-background: var(--blp-color-booked-out-background, var(--_neutral-background));
     --_radius: var(--blp-radius, 0.5rem);
     --_space: var(--blp-spacing, 1rem);
     --_max-width: var(--blp-max-width, 60rem);
@@ -97,7 +99,8 @@ a { color: var(--_primary); }
 }
 .badge.available { background: var(--_success-background); color: var(--_success); }
 .badge.few { background: var(--_warning-background); color: var(--_warning); }
-.badge.bookedOut, .badge.closed { background: var(--_neutral-background); color: var(--_muted); }
+.badge.bookedOut { background: var(--_booked-out-background); color: var(--_booked-out); }
+.badge.closed { background: var(--_neutral-background); color: var(--_muted); }
 .badge.cancelled { background: #fdecea; color: var(--_error); }
 
 .back { display: inline-block; margin-bottom: var(--_space); }
