@@ -48,7 +48,8 @@ describe("validateRegistration", () => {
     });
 
     it("requires name, e-mail and consents", () => {
-        const errors = validateRegistration({ firstName: " ", email: "" }, run);
+        const twoPrices = { ...run, prices: [...run.prices, { id: "reduced", label: "Ermäßigt", amountInCent: 15000, currency: "EUR" }] };
+        const errors = validateRegistration({ firstName: " ", email: "" }, twoPrices);
         expect(Object.keys(errors).sort()).toEqual(
             ["consents.privacy", "consents.terms", "email", "firstName", "lastName", "priceId"]);
     });
@@ -67,6 +68,8 @@ describe("validateRegistration", () => {
     it("requires one of the prices of the run", () => {
         expect(validateRegistration(values({ priceId: "other" }), run).priceId).toBe("Bitte wählen Sie einen Preis.");
         expect(validateRegistration(values({ priceId: "" }), { ...run, prices: [] })).toEqual({});
+        // one price: the form has no choice, the price is sent by buildRegistration
+        expect(validateRegistration(values({ priceId: "" }), { ...run, prices: [run.prices[0]] })).toEqual({});
     });
 
     it("requires street, zip and city once the invoice address is used", () => {
