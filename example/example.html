@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Beispiel: Workshops auf der eigenen Webseite</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: #1f2328;
+            background: #f6f8fa;
+        }
+        main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+        .intro { margin-bottom: 2rem; }
+        code { background: #eef1f4; padding: 0.1em 0.3em; border-radius: 0.25em; }
+        pre { background: #eef1f4; padding: 1rem; overflow: auto; border-radius: 0.5rem; }
+
+        /* optional: the look of the client is adapted with custom properties */
+        blp-workshops {
+            --blp-color-primary: #0b5cad;
+            --blp-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <div class="intro">
+        <h1>Workshops auf der eigenen Webseite</h1>
+        <p>
+            Diese Beispielseite zeigt den Client <code>&lt;blp-workshops&gt;</code> mit Daten der
+            Test-Umgebung von Blaulichtplaner. Anmeldungen hier sind Test-Anmeldungen.
+        </p>
+        <p>Einbindung auf Ihrer Webseite:</p>
+        <pre><code>&lt;script type="module" src="https://api.blaulichtplaner.app/api/workshops/v1/client.js"&gt;&lt;/script&gt;
+&lt;blp-workshops key="blp_pk_…" privacy-url="https://ihre-webseite.example/datenschutz"&gt;&lt;/blp-workshops&gt;</code></pre>
+    </div>
+
+    <blp-workshops
+        key="blp_pk_BEISPIELSCHLUESSEL"
+        api="https://europe-west1-blaulichtplaner.cloudfunctions.net/workshopsApi-v1"
+        privacy-url="https://blaulichtplaner.app/datenschutz"
+        source="beispielseite">
+    </blp-workshops>
+</main>
+
+<script type="module">
+    // for local tests: example.html?key=blp_pk_…&api=http://127.0.0.1:5001/…
+    const parameters = new URLSearchParams(window.location.search);
+    const element = document.querySelector("blp-workshops");
+    for (const name of ["key", "api", "template", "privacy-url"]) {
+        if (parameters.has(name)) {
+            element.setAttribute(name, parameters.get(name));
+        }
+    }
+</script>
+<script type="module" src="client.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "blp-workshop-client",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Web Component <blp-workshops> für die Workshop-Schnittstelle von Blaulichtplaner",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "vitest run",
+    "test:browser": "npm run build && playwright test",
+    "deploy:app": "sh scripts/copy-to-app.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2"
+  }
+}
