@@ -48,7 +48,7 @@
     // for local tests: example.html?key=blp_pk_…&api=http://127.0.0.1:5001/…
     const parameters = new URLSearchParams(window.location.search);
     const element = document.querySelector("blp-workshops");
-    for (const name of ["key", "api", "template", "privacy-url"]) {
+    for (const name of ["key", "api", "template", "privacy-url", "hide-list-prices"]) {
         if (parameters.has(name)) {
             element.setAttribute(name, parameters.get(name));
         }

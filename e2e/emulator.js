@@ -13,7 +13,10 @@ export const key = "blp_pk_e2eWsclientKey0000000001";
 export const origin = "http://localhost:4173";
 export const companyPath = "companies/e2e-wsclient-company";
 export const termsPath = companyPath + "/workshopTerms/e2e-wsclient-terms";
-export const runIds = { open: "e2e-wsclient-open", bookedOut: "e2e-wsclient-booked", cancelled: "e2e-wsclient-cancelled" };
+export const runIds = {
+    open: "e2e-wsclient-open", onePrice: "e2e-wsclient-one-price", bookedOut: "e2e-wsclient-booked",
+    cancelled: "e2e-wsclient-cancelled",
+};
 
 export class Ref {
     constructor(path) {
@@ -159,6 +162,10 @@ export async function seed() {
     await setDocument(companyPath + "/workshopTemplates/e2e-wsclient-template", { label: "Notfalltraining", code: "e2e-kurs" });
     await setTerms(termsText);
     await createRun(runIds.open, {});
+    await createRun(runIds.onePrice, {
+        label: "E2E Ein Preis", cateringEnabled: false, photoVideoConsentEnabled: false, note: null,
+        prices: [{ id: "default", companyRef: null, label: "Regulärer Preis", grossPriceInCent: 12000, public: true }],
+    });
     await createRun(runIds.bookedOut, { label: "E2E Ausgebucht", maxParticipants: 2, statistics: { confirmed: 2 } });
     await createRun(runIds.cancelled, { label: "E2E Abgesagt", status: "cancelled", cancellationReason: "Zu wenige Anmeldungen" });
 }
