@@ -59,20 +59,37 @@ export function formatSeats(seats) {
 }
 
 /// The status shown at a run. [open] tells if registrations are possible.
+/// The API computes the status when the list is loaded, the deadline is
+/// checked again for a list that stays open for a while. Unknown values of
+/// future versions of the API never offer a registration.
 export function runState(run, now = new Date()) {
     let result;
     if (run.status == "cancelled") {
         result = { code: "cancelled", label: "Abgesagt", open: false };
-    } else if (run.registrationDeadline != null && new Date(run.registrationDeadline) < now) {
-        result = { code: "closed", label: "Anmeldeschluss vorbei", open: false };
+    } else if (run.status == "registrationClosed"
+        || (run.registrationDeadline != null && new Date(run.registrationDeadline) < now)) {
+        result = { code: "registrationClosed", label: "Anmeldung beendet", open: false };
     } else if (run.status == "bookedOut") {
         result = { code: "bookedOut", label: "Ausgebucht", open: false };
     } else if (run.status == "few") {
         result = { code: "few", label: "Wenige Plätze", open: true };
-    } else {
+    } else if (run.status == "available") {
         result = { code: "available", label: "Plätze frei", open: true };
+    } else {
+        result = { code: "unavailable", label: "Anmeldung nicht möglich", open: false };
     }
     return result;
+}
+
+/// The message for errors of POST /registrations that close the run, null
+/// for other errors.
+export function closedRunMessage(code) {
+    return {
+        registrationClosed: "Die Anmeldung ist nicht mehr möglich.",
+        bookedOut: "Alle Plätze sind belegt. Eine Anmeldung ist nicht mehr möglich.",
+        runCancelled: "Die Durchführung wurde abgesagt. Eine Anmeldung ist nicht mehr möglich.",
+        runNotFound: "Diese Durchführung gibt es nicht mehr.",
+    }[code] || null;
 }
 
 /// The text for a 429 answer, [seconds] from the header Retry-After.

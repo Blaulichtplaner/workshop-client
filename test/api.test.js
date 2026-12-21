@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError, WorkshopApi, resolveTermsUrl } from "../src/api.js";
-import { formatUnit, retryText, runState } from "../src/format.js";
+import { closedRunMessage, formatUnit, retryText, runState } from "../src/format.js";
 
 function response(status, body, headers = {}) {
     return new Response(body == null ? null : JSON.stringify(body), { status, headers });
@@ -88,8 +88,31 @@ describe("format", () => {
         expect(runState({ status: "few" }, now).label).toBe("Wenige Plätze");
         expect(runState({ status: "bookedOut" }, now)).toMatchObject({ label: "Ausgebucht", open: false });
         expect(runState({ status: "cancelled" }, now)).toMatchObject({ label: "Abgesagt", open: false });
+        expect(runState({ status: "registrationClosed" }, now))
+            .toMatchObject({ code: "registrationClosed", label: "Anmeldung beendet", open: false });
+        // cancelled comes first, like in the API
+        expect(runState({ status: "cancelled", registrationDeadline: "2030-02-28T22:59:59Z" }, now).code)
+            .toBe("cancelled");
+    });
+
+    it("closes the registration after the deadline of a list that was loaded before", () => {
+        const now = new Date("2030-03-01T10:00:00Z");
         expect(runState({ status: "available", registrationDeadline: "2030-02-28T22:59:59Z" }, now))
-            .toMatchObject({ label: "Anmeldeschluss vorbei", open: false });
+            .toMatchObject({ code: "registrationClosed", label: "Anmeldung beendet", open: false });
+        expect(runState({ status: "bookedOut", registrationDeadline: "2030-02-28T22:59:59Z" }, now).code)
+            .toBe("registrationClosed");
+        expect(runState({ status: "available", registrationDeadline: "2030-03-01T22:59:59Z" }, now).open).toBe(true);
+    });
+
+    it("offers no registration for unknown status values", () => {
+        expect(runState({ status: "waitingList" })).toMatchObject({ code: "unavailable", open: false });
+        expect(runState({})).toMatchObject({ code: "unavailable", open: false });
+    });
+
+    it("has neutral messages for runs that were closed meanwhile", () => {
+        expect(closedRunMessage("registrationClosed")).toBe("Die Anmeldung ist nicht mehr möglich.");
+        expect(closedRunMessage("bookedOut")).toMatch(/Alle Plätze sind belegt/);
+        expect(closedRunMessage("invalidField")).toBe(null);
     });
 
     it("rounds Retry-After up to minutes", () => {

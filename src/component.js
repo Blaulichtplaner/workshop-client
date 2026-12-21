@@ -1,7 +1,9 @@
 import { WorkshopApi, defaultApiBase } from "./api.js";
 import { fieldOrder, formField, validateRegistration } from "./validation.js";
 import { buildRegistration, createRegistrationId } from "./registration.js";
-import { formatDateTime, formatLocation, formatPrice, formatSeats, formatUnit, retryText, runState } from "./format.js";
+import {
+    closedRunMessage, formatDateTime, formatLocation, formatPrice, formatSeats, formatUnit, retryText, runState,
+} from "./format.js";
 import { styles } from "./styles.js";
 import { h } from "./dom.js";
 
@@ -9,7 +11,6 @@ import { h } from "./dom.js";
 export const refreshInterval = 10 * 60 * 1000;
 const hashParameter = "workshop";
 const countries = ["DE", "AT", "CH", "LU", "NL", "BE", "FR", "IT", "PL", "CZ", "DK"];
-const closedCodes = ["bookedOut", "registrationClosed", "runCancelled", "runNotFound"];
 
 const resultMessages = {
     confirmed: "Ihre Anmeldung ist bestätigt. Sie erhalten eine E-Mail.",
@@ -20,7 +21,8 @@ const resultMessages = {
 const closedMessages = {
     cancelled: "Eine Anmeldung ist nicht möglich, weil die Durchführung abgesagt wurde.",
     bookedOut: "Alle Plätze sind belegt. Eine Anmeldung ist nicht mehr möglich.",
-    closed: "Der Anmeldeschluss ist vorbei. Eine Anmeldung ist nicht mehr möglich.",
+    registrationClosed: "Die Anmeldung ist beendet. Eine Anmeldung ist nicht mehr möglich.",
+    unavailable: "Eine Anmeldung ist zurzeit nicht möglich.",
 };
 
 let instances = 0;
@@ -358,7 +360,7 @@ export class BlpWorkshops extends HTMLElement {
                 this.fact("Ort", formatLocation(run)),
                 this.fact((run.prices || []).length > 1 ? "Preise" : "Preis", this.prices(run)),
                 state.open ? this.fact("Plätze", formatSeats(run.seats)) : null,
-                run.registrationDeadline && state.code != "cancelled"
+                run.registrationDeadline && state.open
                     ? this.fact("Anmeldeschluss", formatDateTime(run.registrationDeadline)) : null),
             h("h3", {}, (run.units || []).length > 1 ? "Termine" : "Termin"),
             (run.units || []).length == 0
@@ -679,7 +681,9 @@ export class BlpWorkshops extends HTMLElement {
                 + "Bitte lesen Sie sie erneut und nehmen Sie sie an.";
             message = "Bitte prüfen Sie die markierten Angaben.";
             this.load();
-        } else if (closedCodes.includes(error.code)) {
+        } else if (closedRunMessage(error.code) != null) {
+            // the list shows the new status, the form is replaced
+            message = closedRunMessage(error.code);
             this.load();
         } else {
             const field = formField(error.field);

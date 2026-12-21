@@ -100,7 +100,7 @@ a { color: var(--_primary); }
 .badge.available { background: var(--_success-background); color: var(--_success); }
 .badge.few { background: var(--_warning-background); color: var(--_warning); }
 .badge.bookedOut { background: var(--_booked-out-background); color: var(--_booked-out); }
-.badge.closed { background: var(--_neutral-background); color: var(--_muted); }
+.badge.registrationClosed, .badge.unavailable { background: var(--_neutral-background); color: var(--_muted); }
 .badge.cancelled { background: #fdecea; color: var(--_error); }
 
 .back { display: inline-block; margin-bottom: var(--_space); }
